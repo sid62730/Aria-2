@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover,user-scalable=no"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="ARIA"/>
+  <meta name="theme-color" content="#0A0A0A"/>
+  <title>ARIA — Intelligence Financière</title>
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230A0A0A'/%3E%3Ctext x='90' y='115' text-anchor='middle' font-size='80' fill='%23C9A96E'%3E%E2%97%86%3C/text%3E%3C/svg%3E"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root{
+      --gold:#C9A96E;--gold-dim:#8B6B3D;--gold-glow:rgba(201,169,110,0.13);
+      --bg:#0A0A0A;--s1:#141414;--s2:#1C1C1C;--s3:#222;
+      --border:#242424;--text:#EDE8DF;--dim:#888;--muted:#444;
+      --green:#4A8C6F;--red:#8C4A4A;--blue:#3A6EA8;
+      --st:env(safe-area-inset-top,44px);--sb:env(safe-area-inset-bottom,34px);
+    }
+    *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);height:100vh;height:-webkit-fill-available;overflow:hidden;position:fixed;width:100%}
+    #app{display:flex;flex-direction:column;height:100vh;height:-webkit-fill-available}
+    #safe{height:var(--st);background:var(--bg);flex-shrink:0}
+
+    /* HEADER */
+    #hdr{background:var(--bg);padding:10px 18px 10px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);flex-shrink:0}
+    .hbrand{display:flex;align-items:center;gap:10px}
+    .hicon{width:32px;height:32px;background:linear-gradient(135deg,var(--gold),var(--gold-dim));border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px}
+    .hname{font-family:'Cormorant Garamond',serif;font-size:21px;font-weight:700;color:var(--gold);letter-spacing:3px}
+    .hsub{font-size:8px;color:var(--muted);letter-spacing:2px;margin-top:-2px}
+    .hright{text-align:right}
+    .htotal{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:600;color:var(--gold)}
+    .hlbl{font-size:8px;color:var(--muted);letter-spacing:1px}
+
+    /* CONTENT */
+    #content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(62px + var(--sb))}
+
+    /* NAV */
+    #nav{position:fixed;bottom:0;left:0;right:0;background:rgba(10,10,10,0.96);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--border);display:flex;padding-bottom:var(--sb);z-index:100}
+    .ni{flex:1;display:flex;flex-direction:column;align-items:center;padding:7px 0 5px;cursor:pointer;gap:2px}
+    .ni-i{font-size:17px;line-height:1}
+    .ni-l{font-size:7px;letter-spacing:.3px;color:var(--muted)}
+    .ni.on .ni-l{color:var(--gold)}.ni.on .ni-i{filter:drop-shadow(0 0 4px var(--gold))}
+
+    /* VIEWS */
+    .vw{display:none}.vw.on{display:block}
+    @keyframes fu{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+    .st{font-size:9px;letter-spacing:2px;color:var(--muted);margin-bottom:10px}
+
+    /* ── DASHBOARD ── */
+    .kg{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:14px}
+    .kc{background:var(--s1);border:1px solid var(--border);border-radius:13px;padding:13px;animation:fu .4s ease both}
+    .kc:nth-child(2){animation-delay:.05s}.kc:nth-child(3){animation-delay:.1s}.kc:nth-child(4){animation-delay:.15s}
+    .kl{font-size:8px;color:var(--muted);letter-spacing:1px;margin-bottom:5px}
+    .kv{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:700;color:var(--gold)}
+    .ks{font-size:10px;color:var(--muted);margin-top:2px}
+    .kv.pos{color:var(--green)}.kv.neg{color:var(--red)}
+    .card{background:var(--s1);border:1px solid var(--border);border-radius:13px;margin:0 14px 13px;padding:14px}
+    #pc{display:block;margin:0 auto 10px}
+    .pleg{display:flex;flex-wrap:wrap;gap:7px}
+    .pli{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--dim)}
+    .pld{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+    .prg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:10px}
+    .pri{text-align:center;padding:9px 3px;background:var(--s2);border-radius:9px}
+    .prr{font-size:9px;color:var(--muted);margin-bottom:3px}
+    .prv{font-family:'Cormorant Garamond',serif;font-size:14px;font-weight:600;color:var(--dim)}
+    .pri.hl .prv{color:var(--gold);font-size:16px}
+
+    /* ── PORTFOLIO ── */
+    .ph{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 8px}
+    .bg{background:var(--gold);color:var(--bg);border:none;border-radius:18px;padding:7px 14px;font-size:11px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif}
+    .bgh{background:transparent;color:var(--dim);border:1px solid var(--border);border-radius:18px;padding:7px 12px;font-size:11px;cursor:pointer;font-family:'DM Sans',sans-serif}
+    .al{padding:0 14px}
+    .ac{background:var(--s1);border:1px solid var(--border);border-radius:13px;padding:13px;margin-bottom:9px}
+    .ac.ed{border-color:var(--gold-dim);background:var(--s2)}
+    .atr{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+    .anr{display:flex;align-items:center;gap:7px}
+    .adot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+    .an{font-size:14px;font-weight:500}.atp{font-size:10px;color:var(--muted);letter-spacing:1px}
+    .aa{display:flex;gap:5px}
+    .bsm{width:28px;height:28px;border-radius:7px;border:none;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center}
+    .bed{background:var(--s2);color:var(--dim)}.bdl{background:var(--s2);color:var(--muted)}.bsv{background:var(--green);color:white}
+    .ast{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+    .sb2{text-align:center}
+    .sl{font-size:9px;color:var(--muted);letter-spacing:1px;margin-bottom:2px}
+    .sv{font-family:'Cormorant Garamond',serif;font-size:15px;font-weight:600;color:var(--text)}
+    .sv.gd{color:var(--gold)}.sv.gn{color:var(--green)}.sv.rd{color:var(--red)}
+    .eg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:7px}
+    .ef{display:flex;flex-direction:column;gap:3px}
+    .el{font-size:9px;color:var(--muted);letter-spacing:1px}
+    .ei{background:var(--bg);border:1px solid var(--gold-dim);border-radius:7px;padding:7px 9px;color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;width:100%}
+    .af{background:var(--s2);border:1px solid var(--gold-dim);border-radius:13px;padding:13px;margin-bottom:9px}
+    .afr{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:7px}
+    .afr.t3{grid-template-columns:1fr 1fr 1fr}
+    .fi{background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:9px 11px;color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;width:100%}
+    .fi::placeholder{color:var(--muted)}
+    .afa{display:flex;gap:7px;margin-top:9px}
+    .bcon{flex:1;background:var(--gold);color:var(--bg);border:none;border-radius:9px;padding:11px;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif}
+    .bcan{background:var(--s1);color:var(--dim);border:1px solid var(--border);border-radius:9px;padding:11px 18px;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif}
+
+    /* ── ORDERS ── */
+    .ord-hdr{padding:14px 14px 8px;display:flex;align-items:center;justify-content:space-between}
+    .bscan{background:linear-gradient(135deg,var(--gold),var(--gold-dim));color:var(--bg);border:none;border-radius:18px;padding:8px 15px;font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif}
+    .bscan:disabled{background:var(--s2);color:var(--muted)}
+    .scan-row{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--gold);padding:6px 14px}
+    .sdot{width:7px;height:7px;border-radius:50%;background:var(--gold);animation:pulse 1s infinite}
+    .otabs{display:flex;gap:0;margin:0 14px 10px;background:var(--s1);border-radius:9px;padding:3px}
+    .otab{flex:1;padding:7px;text-align:center;font-size:11px;color:var(--dim);border-radius:7px;cursor:pointer;transition:all .2s}
+    .otab.on{background:var(--gold);color:var(--bg);font-weight:600}
+    .ol2{padding:0 14px}
+    .oc{background:var(--s1);border:1px solid var(--border);border-radius:14px;margin-bottom:11px;overflow:hidden;animation:fu .3s ease}
+    .oc.buy{border-left:3px solid var(--green)}.oc.sell{border-left:3px solid var(--red)}
+    .ot2{padding:12px 12px 9px;display:flex;align-items:flex-start;justify-content:space-between;gap:7px}
+    .oname{font-family:'Cormorant Garamond',serif;font-size:21px;font-weight:700;letter-spacing:1px}
+    .oname-sub{font-size:11px;color:var(--dim);margin-top:2px}
+    .odir{font-size:10px;font-weight:700;padding:4px 9px;border-radius:18px;letter-spacing:1px;white-space:nowrap}
+    .odir.buy{background:rgba(74,140,111,.2);color:var(--green);border:1px solid rgba(74,140,111,.3)}
+    .odir.sell{background:rgba(140,74,74,.2);color:#C87A7A;border:1px solid rgba(140,74,74,.3)}
+    .oprices{display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+    .opb{padding:9px 7px;text-align:center}
+    .opb+.opb{border-left:1px solid var(--border)}
+    .opl{font-size:8px;color:var(--muted);letter-spacing:1px;margin-bottom:3px}
+    .opv{font-family:'Cormorant Garamond',serif;font-size:14px;font-weight:600}
+    .opv.en{color:var(--gold)}.opv.sl2{color:var(--red)}.opv.tp2{color:var(--green)}
+    .ofoot{padding:9px 12px;display:flex;align-items:center;justify-content:space-between;gap:7px}
+    .ometa{font-size:11px;color:var(--dim);flex:1;line-height:1.4}
+    .ometa strong{color:var(--text)}
+    .oacts{display:flex;gap:5px;flex-shrink:0}
+    .bcopy{background:var(--gold);color:var(--bg);border:none;border-radius:9px;padding:7px 12px;font-size:11px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif}
+    .bdone{background:var(--s2);color:var(--dim);border:1px solid var(--border);border-radius:9px;padding:7px 10px;font-size:11px;cursor:pointer;font-family:'DM Sans',sans-serif}
+    .oration{padding:0 12px 10px;font-size:12px;color:var(--dim);line-height:1.5;border-top:1px solid var(--border);padding-top:9px}
+    .ord-done{opacity:.4;filter:grayscale(.8)}
+    .oempty{text-align:center;padding:40px 20px;color:var(--muted)}
+    .ostatbar{display:flex;gap:7px;padding:0 14px 10px}
+    .ostat{flex:1;background:var(--s1);border:1px solid var(--border);border-radius:9px;padding:9px;text-align:center}
+    .ostatv{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:700;color:var(--gold)}
+    .ostatl{font-size:8px;color:var(--muted);letter-spacing:1px;margin-top:1px}
+    .lgen{text-align:center;font-size:10px;color:var(--muted);padding:2px 14px 6px}
+    .odiscl{margin:0 14px 14px;background:rgba(140,74,74,.1);border:1px solid rgba(140,74,74,.2);border-radius:11px;padding:11px;font-size:11px;color:#C87A7A;line-height:1.5}
+
+    /* ── MARKET ── */
+    .mh{padding:14px 14px 0;display:flex;align-items:center;justify-content:space-between}
+    .spills{display:flex;gap:5px;overflow-x:auto;padding:9px 14px;scrollbar-width:none}
+    .spills::-webkit-scrollbar{display:none}
+    .sp{background:var(--s1);border:1px solid var(--border);color:var(--dim);border-radius:14px;padding:5px 11px;font-size:10px;white-space:nowrap;cursor:pointer;flex-shrink:0;font-family:'DM Sans',sans-serif}
+    .sp.on{background:var(--gold-glow);border-color:var(--gold-dim);color:var(--gold)}
+    .oppl{padding:0 14px}
+    .oppc{background:var(--s1);border:1px solid var(--border);border-radius:13px;padding:13px;margin-bottom:9px;animation:fu .3s ease}
+    .ophdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:7px;gap:7px}
+    .optt{font-size:14px;font-weight:600;line-height:1.3;flex:1}
+    .sig{font-size:10px;padding:3px 9px;border-radius:9px;white-space:nowrap;flex-shrink:0;font-weight:500}
+    .sig.hot{background:rgba(201,169,110,.2);color:var(--gold);border:1px solid rgba(201,169,110,.3)}
+    .sig.strong{background:rgba(74,140,111,.2);color:var(--green);border:1px solid rgba(74,140,111,.3)}
+    .sig.watch{background:rgba(58,110,168,.2);color:#6A9ED8;border:1px solid rgba(58,110,168,.3)}
+    .sig.caution{background:rgba(140,74,74,.2);color:#C87A7A;border:1px solid rgba(140,74,74,.3)}
+    .opsc{font-size:10px;color:var(--muted);letter-spacing:1px;margin-bottom:6px}
+    .opbd{font-size:13px;color:var(--dim);line-height:1.55}
+    .opac{margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:12px;color:var(--gold);font-weight:500}
+    .emp{text-align:center;padding:40px 20px;color:var(--muted)}
+    .lsi{text-align:center;font-size:10px;color:var(--muted);padding:3px 14px}
+
+    /* ── ALERTS ── */
+    .alh{padding:14px;display:flex;align-items:center;justify-content:space-between}
+    .perm-box{margin:0 14px 12px;background:var(--gold-glow);border:1px solid rgba(201,169,110,.3);border-radius:13px;padding:13px;display:none}
+    .perm-box.show{display:block}
+    .perm-box p{font-size:13px;color:var(--dim);line-height:1.5;margin-bottom:10px}
+    .bperm{width:100%;background:var(--gold);color:var(--bg);border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif}
+    .alcard{background:var(--s1);border:1px solid var(--border);border-radius:13px;margin:0 14px 9px;overflow:hidden}
+    .alchdr{display:flex;align-items:center;padding:12px;gap:10px;cursor:pointer}
+    .alem{font-size:20px;width:38px;height:38px;background:var(--s2);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .alinfo2{flex:1}
+    .alname{font-size:14px;font-weight:500}
+    .alsub{font-size:11px;color:var(--dim);margin-top:2px}
+    .alright{display:flex;align-items:center;gap:7px}
+    .albadge{font-size:10px;padding:3px 7px;border-radius:7px}
+    .albadge.on{background:rgba(74,140,111,.2);color:var(--green);border:1px solid rgba(74,140,111,.3)}
+    .albadge.off{background:var(--s2);color:var(--muted)}
+    .mtgl{width:40px;height:24px;background:var(--s2);border-radius:12px;border:none;cursor:pointer;position:relative;transition:background .3s;flex-shrink:0}
+    .mtgl.on{background:var(--gold)}.mtgl::after{content:'';position:absolute;width:18px;height:18px;background:white;border-radius:50%;top:3px;left:3px;transition:transform .3s}.mtgl.on::after{transform:translateX(16px)}
+    .albul{padding:0 12px 12px;border-top:1px solid var(--border);display:none}
+    .albul.open{display:block}
+    .alset{padding-top:10px}
+    .arow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+    .arow-label{font-size:12px;color:var(--dim)}
+    .asel{background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:7px 10px;color:var(--text);font-size:12px;font-family:'DM Sans',sans-serif;appearance:none}
+    .ainput{width:70px;background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:7px 9px;color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;text-align:right}
+    .runsec{padding:0 14px 12px}
+    .brun{width:100%;background:linear-gradient(135deg,var(--gold),var(--gold-dim));color:var(--bg);border:none;border-radius:14px;padding:14px;font-size:15px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif}
+    .brun:disabled{background:var(--s2);color:var(--muted)}
+    .brun-sub{font-size:11px;font-weight:400;opacity:.75;margin-top:3px}
+    .nitem{background:var(--s1);border:1px solid var(--border);border-radius:13px;padding:12px;margin-bottom:8px;display:flex;gap:10px;animation:fu .3s ease}
+    .nitem.unread{border-left:3px solid var(--gold)}
+    .nitem.unread.urgent{border-left-color:var(--red)}.nitem.unread.positive{border-left-color:var(--green)}
+    .niw{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;background:var(--s2)}
+    .ncnt{flex:1;min-width:0}
+    .ntit{font-size:13px;font-weight:600;margin-bottom:3px}
+    .nbod{font-size:12px;color:var(--dim);line-height:1.4}
+    .ntime{font-size:10px;color:var(--muted);margin-top:4px}
+
+    /* ── CHAT ── */
+    #chat-conv-list{padding:0 14px}
+    .clbrand{padding:14px 14px 8px;display:flex;align-items:center;justify-content:space-between}
+    .membar{margin:0 14px 10px;background:var(--s1);border:1px solid rgba(201,169,110,.2);border-radius:12px;padding:10px 13px;display:flex;align-items:center;gap:9px;cursor:pointer}
+    .membar-icon{font-size:15px}
+    .membar-text{flex:1}
+    .membar-title{font-size:12px;color:var(--gold);font-weight:500}
+    .membar-sub{font-size:10px;color:var(--muted);margin-top:1px}
+    .membar-count{font-size:11px;color:var(--gold-dim);font-weight:600}
+    .srch{padding:0 14px 9px}
+    .srch-inp{width:100%;background:var(--s1);border:1px solid var(--border);border-radius:9px;padding:9px 13px;color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif}
+    .srch-inp::placeholder{color:var(--muted)}
+    .conv-item{display:flex;align-items:center;gap:10px;padding:11px;background:var(--s1);border:1px solid var(--border);border-radius:13px;margin-bottom:7px;cursor:pointer}
+    .conv-av{width:40px;height:40px;background:linear-gradient(135deg,var(--gold),var(--gold-dim));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+    .conv-info{flex:1;min-width:0}
+    .conv-title{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .conv-prev{font-size:11px;color:var(--dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .conv-date{font-size:10px;color:var(--muted)}
+    .conv-cnt{background:var(--gold);color:var(--bg);font-size:10px;font-weight:700;border-radius:9px;padding:2px 6px;margin-top:3px;text-align:center}
+    .csec{font-size:9px;letter-spacing:2px;color:var(--muted);padding:8px 0 5px}
+    .bnew{width:32px;height:32px;background:var(--gold);border:none;border-radius:9px;color:var(--bg);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+
+    /* CHAT SCREEN */
+    #chat-screen{display:none;flex-direction:column;position:fixed;inset:0;background:var(--bg);z-index:200}
+    #chat-screen.on{display:flex}
+    .cshdr{padding:calc(var(--st) + 10px) 14px 10px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:9px;flex-shrink:0}
+    .bback{width:32px;height:32px;background:var(--s1);border:1px solid var(--border);border-radius:9px;color:var(--dim);font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+    .csav{width:32px;height:32px;background:linear-gradient(135deg,var(--gold),var(--gold-dim));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+    .cstitl{flex:1;min-width:0}
+    .cstitle{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+    .csstatus{font-size:10px;color:var(--green);margin-top:1px}
+    .csacts{display:flex;gap:5px}
+    .bico{width:30px;height:30px;background:var(--s1);border:1px solid var(--border);border-radius:8px;color:var(--dim);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+    .msgs-wrap{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:13px 13px 0}
+    .datediv{text-align:center;font-size:10px;color:var(--muted);padding:6px 0 10px;letter-spacing:1px}
+    .mgrp{margin-bottom:13px;animation:fu .25s ease}
+    .mrow{display:flex;align-items:flex-end;gap:7px;margin-bottom:2px}
+    .mrow.user{flex-direction:row-reverse}
+    .mav-sm{width:24px;height:24px;background:linear-gradient(135deg,var(--gold),var(--gold-dim));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0}
+    .mav-sp{width:24px;flex-shrink:0}
+    .bbl{max-width:80%;padding:10px 13px;font-size:14px;line-height:1.55}
+    .bbl.aria{background:var(--s1);border:1px solid var(--border);border-radius:4px 16px 16px 16px;color:var(--text)}
+    .bbl.user{background:rgba(201,169,110,.12);border:1px solid rgba(201,169,110,.22);border-radius:16px 4px 16px 16px}
+    .bbl strong{color:var(--gold);font-weight:600}
+    .bbl em{color:var(--dim);font-style:italic}
+    .bbl code{background:var(--s2);padding:2px 5px;border-radius:4px;font-size:12px;color:var(--gold)}
+    .bbl ul{padding-left:14px;margin:4px 0}
+    .bbl li{margin:2px 0}
+    .btime{font-size:10px;color:var(--muted);margin-top:3px;padding:0 3px}
+    .mrow.user .btime{text-align:right}
+    .tbbl{background:var(--s1);border:1px solid var(--border);border-radius:4px 16px 16px 16px;padding:11px 14px;display:inline-flex;align-items:center;gap:4px}
+    .tdot{width:6px;height:6px;background:var(--muted);border-radius:50%;animation:tb 1.4s infinite ease-in-out}
+    .tdot:nth-child(2){animation-delay:.2s}.tdot:nth-child(3){animation-delay:.4s}
+    @keyframes tb{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-5px);opacity:1}}
+    .cinput-area{padding:9px 13px;padding-bottom:calc(9px + var(--sb));border-top:1px solid var(--border);background:var(--bg);flex-shrink:0}
+    .chips{display:flex;gap:5px;overflow-x:auto;padding-bottom:7px;scrollbar-width:none}
+    .chips::-webkit-scrollbar{display:none}
+    .chip{background:var(--s1);border:1px solid var(--border);color:var(--dim);border-radius:14px;padding:5px 11px;font-size:11px;white-space:nowrap;cursor:pointer;font-family:'DM Sans',sans-serif;flex-shrink:0}
+    .irow{display:flex;gap:7px;align-items:flex-end}
+    .cinput{flex:1;background:var(--s1);border:1px solid var(--border);border-radius:20px;padding:10px 15px;color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;outline:none;resize:none;max-height:110px;line-height:1.4;transition:border-color .2s}
+    .cinput:focus{border-color:var(--gold-dim)}
+    .cinput::placeholder{color:var(--muted)}
+    .bsend{width:40px;height:40px;background:var(--gold);border:none;border-radius:50%;color:var(--bg);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .bsend:disabled{background:var(--s2);color:var(--muted)}
+
+    /* MEMORY PANEL */
+    #mem-panel{display:none;flex-direction:column;position:fixed;inset:0;background:var(--bg);z-index:300}
+    #mem-panel.on{display:flex}
+    .mphdr{padding:calc(var(--st) + 10px) 14px 10px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:9px;flex-shrink:0}
+    .mplist{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:13px}
+    .mcard{background:var(--s1);border:1px solid var(--border);border-radius:11px;padding:11px 13px;margin-bottom:7px;display:flex;align-items:flex-start;gap:9px}
+    .mcard-icon{font-size:15px;flex-shrink:0;margin-top:1px}
+    .mcard-text{flex:1;font-size:13px;color:var(--dim);line-height:1.4}
+    .mcard-date{font-size:10px;color:var(--muted);margin-top:3px}
+    .bmem-del{background:none;border:none;color:var(--muted);font-size:15px;cursor:pointer;flex-shrink:0;padding:2px}
+    .mpform{padding:10px 13px;border-top:1px solid var(--border);display:flex;gap:7px;padding-bottom:calc(10px + var(--sb))}
+    .mpinput{flex:1;background:var(--s1);border:1px solid var(--border);border-radius:9px;padding:10px 13px;color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif}
+    .mpinput::placeholder{color:var(--muted)}
+    .bmemsv{background:var(--gold);border:none;border-radius:9px;color:var(--bg);font-size:14px;padding:10px 14px;cursor:pointer;font-family:'DM Sans',sans-serif}
+
+    /* SYNC */
+    .syn-intro{margin:0 14px 12px;background:var(--gold-glow);border:1px solid rgba(201,169,110,.2);border-radius:13px;padding:13px;font-size:13px;color:var(--dim);line-height:1.5}
+    .synl{padding:0 14px}
+    .synr{display:flex;align-items:center;gap:10px;background:var(--s1);border:1px solid var(--border);border-radius:13px;padding:11px 13px;margin-bottom:8px;transition:border-color .2s}
+    .synr.ch{border-color:var(--gold-dim)}
+    .synd{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+    .syninf{flex:1;min-width:0}
+    .synn{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .synp{font-size:11px;color:var(--muted);margin-top:1px}
+    .syniw{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+    .synin{width:95px;background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:7px 9px;color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;text-align:right}
+    .synin:focus{border-color:var(--gold-dim);outline:none}
+    .syndelta{font-size:10px}.syndelta.up{color:var(--green)}.syndelta.down{color:var(--red)}
+    .bsync{width:100%;background:var(--gold);color:var(--bg);border:none;border-radius:13px;padding:14px;font-size:15px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif}
+
+    /* TITLE OVERLAY */
+    .tov{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(10px);z-index:400;display:flex;align-items:center;justify-content:center;padding:20px;display:none}
+    .tov.on{display:flex}
+    .tovbox{background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:18px;width:100%}
+    .tovlbl{font-size:10px;color:var(--muted);letter-spacing:2px;margin-bottom:9px}
+    .tovinp{width:100%;background:var(--bg);border:1px solid var(--gold-dim);border-radius:9px;padding:11px 13px;color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;margin-bottom:11px}
+    .tovbtns{display:flex;gap:7px}
+    .btovcan{flex:1;background:var(--s2);border:1px solid var(--border);color:var(--dim);border-radius:9px;padding:11px;cursor:pointer;font-family:'DM Sans',sans-serif}
+    .btovsv{flex:2;background:var(--gold);border:none;color:var(--bg);border-radius:9px;padding:11px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif}
+
+    /* TOAST */
+    .toast{position:fixed;bottom:calc(72px + var(--sb));left:50%;transform:translateX(-50%) translateY(8px);background:var(--s1);border:1px solid var(--border);border-radius:18px;padding:9px 18px;font-size:13px;color:var(--text);z-index:500;opacity:0;transition:all .3s;white-space:nowrap;pointer-events:none}
+    .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+    /* INSTALL BANNER */
+    #ib{background:linear-gradient(135deg,var(--gold-dim),#5A3D1A);padding:9px 14px;display:flex;align-items:center;gap:9px;font-size:11px;line-height:1.4;flex-shrink:0}
+    #ib button{background:transparent;border:none;color:var(--text);font-size:17px;cursor:pointer;margin-left:auto;flex-shrink:0}
+    ::-webkit-scrollbar{width:0;background:transparent}
+  </style>
+</head>
+<body>
+<div id="app">
+  <div id="safe"></div>
+  <div id="ib"><span>◆</span><span>Installer : <strong>Partager</strong> → <strong>"Sur l'écran d'accueil"</strong></span><button onclick="this.parentElement.style.display='none'">✕</button></div>
+
+  <div id="hdr">
+    <div class="hbrand">
+      <div class="hicon">◆</div>
+      <div><div class="hname">ARIA</div><div class="hsub">INTELLIGENCE FINANCIÈRE</div></div>
+    </div>
+    <div class="hright">
+      <div class="htotal" id="htv">—</div>
+      <div class="hlbl">PORTEFEUILLE</div>
+    </div>
+  </div>
+
+  <div id="content">
+
+    <!-- ══ DASHBOARD ══ -->
+    <div id="vw-dash" class="vw on">
+      <div class="kg">
+        <div class="kc"><div class="kl">VALEUR TOTALE</div><div class="kv" id="kv0">—</div><div class="ks">Portefeuille global</div></div>
+        <div class="kc"><div class="kl">CAPITAL INVESTI</div><div class="kv" id="kv1">—</div><div class="ks">Versements cumulés</div></div>
+        <div class="kc"><div class="kl">PERFORMANCE</div><div class="kv" id="kv2">—</div><div class="ks" id="kv2s">—</div></div>
+        <div class="kc"><div class="kl">EFFORT MENSUEL</div><div class="kv" id="kv3">—</div><div class="ks">Versements / mois</div></div>
+      </div>
+      <div class="card"><div class="st">RÉPARTITION</div><canvas id="pc" width="210" height="210"></canvas><div class="pleg" id="pleg"></div></div>
+      <div class="card"><div class="st">PROJECTION RETRAITE — 23 ANS</div>
+        <div class="prg">
+          <div class="pri"><div class="prr">4%/an</div><div class="prv" id="pr0">—</div></div>
+          <div class="pri hl"><div class="prr">7%/an ✦</div><div class="prv" id="pr1">—</div></div>
+          <div class="pri"><div class="prr">10%/an</div><div class="prv" id="pr2">—</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PORTFOLIO ══ -->
+    <div id="vw-port" class="vw">
+      <div class="ph">
+        <div class="st" style="margin:0">MES ACTIFS</div>
+        <div style="display:flex;gap:7px">
+          <button class="bgh" onclick="document.getElementById('csvi').click()">↑ CSV</button>
+          <input type="file" id="csvi" accept=".csv" style="display:none" onchange="importCSV(event)"/>
+          <button class="bg" onclick="toggleAdd()">+ Ajouter</button>
+        </div>
+      </div>
+      <div class="al">
+        <div id="afw" style="display:none">
+          <div class="af">
+            <div class="afr"><input class="fi" id="nn" placeholder="Nom"/><input class="fi" id="ntp" placeholder="Type"/></div>
+            <div class="afr t3"><input class="fi" id="nv" type="number" placeholder="Valeur €"/><input class="fi" id="ni2" type="number" placeholder="Investi €"/><input class="fi" id="nm" type="number" placeholder="Mensuel €"/></div>
+            <div class="afa"><button class="bcan" onclick="toggleAdd()">Annuler</button><button class="bcon" onclick="addAsset()">Confirmer</button></div>
+          </div>
+        </div>
+        <div id="ali"></div>
+      </div>
+    </div>
+
+    <!-- ══ ORDERS ══ -->
+    <div id="vw-ord" class="vw">
+      <div class="ord-hdr">
+        <div class="st" style="margin:0">ORDRES DU JOUR</div>
+        <button class="bscan" id="ord-btn" onclick="genOrders()">⚡ Générer</button>
+      </div>
+      <div id="ord-bar" style="display:none"><div class="scan-row"><div class="sdot"></div>ARIA analyse et prépare tes ordres…</div></div>
+      <div class="otabs">
+        <div class="otab on" id="tab-all" onclick="filtOrd('all')">Tous</div>
+        <div class="otab" id="tab-buy" onclick="filtOrd('buy')">🟢 Achat</div>
+        <div class="otab" id="tab-sell" onclick="filtOrd('sell')">🔴 Vente</div>
+        <div class="otab" id="tab-done" onclick="filtOrd('done')">✓ Exécutés</div>
+      </div>
+      <div class="ostatbar" id="ostats" style="display:none">
+        <div class="ostat"><div class="ostatv" id="os0">0</div><div class="ostatl">ORDRES</div></div>
+        <div class="ostat"><div class="ostatv" id="os1">0</div><div class="ostatl">ACHATS</div></div>
+        <div class="ostat"><div class="ostatv" id="os2">0</div><div class="ostatl">VENTES</div></div>
+        <div class="ostat"><div class="ostatv" id="os3">0</div><div class="ostatl">EXÉCUTÉS</div></div>
+      </div>
+      <div class="lgen" id="lgen"></div>
+      <div class="ol2" id="ol2">
+        <div class="oempty"><div style="font-size:36px;margin-bottom:10px">📋</div><div style="font-size:13px;color:var(--muted)">Appuie sur <strong style="color:var(--gold)">⚡ Générer</strong> pour obtenir tes ordres Trade Republic du jour.</div></div>
+      </div>
+      <div class="odiscl">⚠️ Ces ordres sont générés à titre informatif par une IA. Ils ne constituent pas un conseil en investissement. Tu es seul responsable de tes décisions.</div>
+    </div>
+
+    <!-- ══ MARKET ══ -->
+    <div id="vw-mkt" class="vw">
+      <div class="mh">
+        <div class="st" style="margin:0">SCANNER MONDIAL</div>
+        <button class="bscan" id="scan-btn" onclick="runScan()">⚡ Scanner</button>
+      </div>
+      <div id="scan-bar" style="display:none"><div class="scan-row"><div class="sdot"></div>Analyse des marchés mondiaux…</div></div>
+      <div class="spills" id="spp"></div>
+      <div class="lsi" id="lsi"></div>
+      <div class="oppl" id="oppl">
+        <div class="emp"><div style="font-size:36px;margin-bottom:10px">🌍</div><div style="font-size:13px;color:var(--muted)">Lance le scanner pour analyser les marchés mondiaux.</div></div>
+      </div>
+    </div>
+
+    <!-- ══ ALERTS ══ -->
+    <div id="vw-alr" class="vw">
+      <div class="alh">
+        <div class="st" style="margin:0">CENTRE D'ALERTES</div>
+        <button class="bscan" id="alr-run-btn" onclick="runAlerts()" style="font-size:11px;padding:7px 13px">⚡ Scanner</button>
+      </div>
+      <div class="perm-box" id="perm-box">
+        <p>Autorise les notifications pour recevoir les alertes ARIA sur ton iPhone.</p>
+        <button class="bperm" onclick="reqPerm()">🔔 Activer les notifications</button>
+      </div>
+      <!-- Alert configs -->
+      <div id="alr-cards"></div>
+      <!-- Run section -->
+      <div class="runsec">
+        <button class="brun" id="brun" onclick="runAlerts()">
+          ⚡ Lancer un scan maintenant
+          <div class="brun-sub">ARIA analyse et envoie uniquement les alertes pertinentes</div>
+        </button>
+        <div id="alr-bar" style="display:none"><div class="scan-row"><div class="sdot"></div>ARIA analyse…</div></div>
+      </div>
+      <!-- History -->
+      <div style="padding:0 14px 6px;display:flex;align-items:center;justify-content:space-between">
+        <div class="st" style="margin:0">HISTORIQUE</div>
+        <button style="background:none;border:none;color:var(--muted);font-size:11px;cursor:pointer;font-family:'DM Sans',sans-serif" onclick="clearNotifHistory()">Effacer</button>
+      </div>
+      <div style="padding:0 14px" id="nhistory">
+        <div style="text-align:center;padding:30px 20px;color:var(--muted);font-size:13px">Aucune alerte pour le moment.</div>
+      </div>
+    </div>
+
+    <!-- ══ CHAT LIST ══ -->
+    <div id="vw-chat" class="vw">
+      <div class="clbrand">
+        <div class="st" style="margin:0">MES CONVERSATIONS</div>
+        <button class="bnew" onclick="newConv()">+</button>
+      </div>
+      <div class="membar" onclick="showMemPanel()">
+        <div class="membar-icon">🧠</div>
+        <div class="membar-text">
+          <div class="membar-title">Mémoire d'ARIA</div>
+          <div class="membar-sub">Ce qu'ARIA retient de toi</div>
+        </div>
+        <div class="membar-count" id="memcount">— notes</div>
+      </div>
+      <div class="srch"><input class="srch-inp" placeholder="🔍 Rechercher…" oninput="searchC(this.value)"/></div>
+      <div id="chat-conv-list"></div>
+    </div>
+
+    <!-- ══ SYNC ══ -->
+    <div id="vw-sync" class="vw">
+      <div style="padding:14px 14px 8px;display:flex;align-items:center;justify-content:space-between">
+        <div><div class="st" style="margin:0">SYNC RAPIDE</div><div style="font-size:10px;color:var(--muted)" id="syn-date"></div></div>
+        <div style="font-size:10px;color:var(--muted)" id="syn-last"></div>
+      </div>
+      <div class="syn-intro">⚡ Ouvre chaque appli, copie le solde et tape-le ici. Un tap pour tout mettre à jour.</div>
+      <div class="synl" id="synl"></div>
+      <div style="padding:14px"><button class="bsync" onclick="confirmSync()">✓ Valider la mise à jour</button></div>
+    </div>
+
+  </div><!-- /content -->
+
+  <div id="nav">
+    <div class="ni on" onclick="sv('dash')"><span class="ni-i">◈</span><span class="ni-l">TABLEAU</span></div>
+    <div class="ni" onclick="sv('port')"><span class="ni-i">◧</span><span class="ni-l">ACTIFS</span></div>
+    <div class="ni" onclick="sv('ord')"><span class="ni-i">📋</span><span class="ni-l">ORDRES</span></div>
+    <div class="ni" onclick="sv('mkt')"><span class="ni-i">🌍</span><span class="ni-l">MARCHÉ</span></div>
+    <div class="ni" onclick="sv('alr')"><span class="ni-i">🔔</span><span class="ni-l">ALERTES</span></div>
+    <div class="ni" onclick="sv('chat')"><span class="ni-i">◆</span><span class="ni-l">CHAT</span></div>
+    <div class="ni" onclick="sv('sync')"><span class="ni-i">⟳</span><span class="ni-l">SYNC</span></div>
+  </div>
+</div>
+
+<!-- ══ CHAT SCREEN (full overlay) ══ -->
+<div id="chat-screen">
+  <div class="cshdr">
+    <button class="bback" onclick="closeChat()">‹</button>
+    <div class="csav">◆</div>
+    <div class="cstitl">
+      <div class="cstitle" id="cs-title" onclick="editTitle()">Conversation</div>
+      <div class="csstatus" id="cs-status">● En ligne</div>
+    </div>
+    <div class="csacts">
+      <button class="bico" onclick="editTitle()">✎</button>
+      <button class="bico" onclick="clearChat()">🗑</button>
+    </div>
+  </div>
+  <div class="msgs-wrap" id="msgs-wrap"></div>
+  <div class="cinput-area">
+    <div class="chips">
+      <button class="chip" onclick="ci2('Génère mes ordres du jour Trade Republic')">📋 Ordres</button>
+      <button class="chip" onclick="ci2('Analyse mon portefeuille complet')">📊 Analyse</button>
+      <button class="chip" onclick="ci2('Meilleures opportunités en ce moment ?')">🎯 Opportunités</button>
+      <button class="chip" onclick="ci2('Stratégie clé en main pour ma retraite à 59 ans')">🚀 Retraite</button>
+      <button class="chip" onclick="ci2('Rééquilibrages à faire sur mon portefeuille ?')">⚖️ Rééquilibrage</button>
+      <button class="chip" onclick="ci2('Risques à surveiller sur mes investissements ?')">🔔 Risques</button>
+      <button class="chip" onclick="ci2('Situation des marchés aujourd\'hui')">🌍 Marchés</button>
+    </div>
+    <div class="irow">
+      <textarea class="cinput" id="cinput" rows="1" placeholder="Message à ARIA…" onkeydown="hkey(event)" oninput="ar(this)"></textarea>
+      <button class="bsend" id="bsend" onclick="sendMsg()">↑</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MEMORY PANEL ══ -->
+<div id="mem-panel">
+  <div class="mphdr">
+    <button class="bback" onclick="hideMemPanel()">‹</button>
+    <div style="flex:1"><div style="font-size:15px;font-weight:600">🧠 Mémoire d'ARIA</div><div style="font-size:10px;color:var(--muted);margin-top:2px">Utilisée dans toutes les conversations</div></div>
+    <button class="bg" style="font-size:11px;padding:7px 12px" onclick="document.getElementById('mpinput').focus()">+ Ajouter</button>
+  </div>
+  <div class="mplist" id="mplist"></div>
+  <div class="mpform">
+    <input class="mpinput" id="mpinput" placeholder="Ex : Je préfère les ETF…" onkeydown="if(event.key==='Enter')saveMem()"/>
+    <button class="bmemsv" onclick="saveMem()">✓</button>
+  </div>
+</div>
+
+<!-- TITLE OVERLAY -->
+<div class="tov" id="tov">
+  <div class="tovbox">
+    <div class="tovlbl">NOM DE LA CONVERSATION</div>
+    <input class="tovinp" id="tovinp" placeholder="Ex : Stratégie retraite"/>
+    <div class="tovbtns">
+      <button class="btovcan" onclick="document.getElementById('tov').classList.remove('on')">Annuler</button>
+      <button class="btovsv" onclick="saveTitle()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════════════
+const COLORS=['#C9A96E','#4A7C6F','#8B4A6B','#2C5F7A','#A07840','#4A6B4A','#6B2C4A','#3A6EA8'];
+const SECTORS=[
+  {id:'tech',label:'Tech & IA',emoji:'🤖'},{id:'energy',label:'Énergie & Nucléaire',emoji:'⚡'},
+  {id:'immo',label:'Immobilier',emoji:'🏢'},{id:'crypto',label:'Crypto & Bitcoin',emoji:'₿'},
+  {id:'gold',label:'Or & Matières',emoji:'🥇'},{id:'health',label:'Santé & Biotech',emoji:'💊'},
+  {id:'defense',label:'Défense',emoji:'🛡️'},{id:'etf',label:'ETF Monde',emoji:'🌍'},
+];
+const DEF_PORT=[
+  {id:1,name:'Trade Republic',type:'Actions',value:0,invested:0,monthly:0},
+  {id:2,name:'Complice Vie',type:'Assurance Vie',value:0,invested:0,monthly:0},
+  {id:3,name:'Matmut Vie',type:'Assurance Vie',value:0,invested:0,monthly:0},
+  {id:4,name:'AV.com',type:'Assurance Vie',value:0,invested:0,monthly:0},
+  {id:5,name:'Première Brique',type:'Crowdfunding Immo',value:0,invested:0,monthly:0},
+  {id:6,name:'Natixis',type:'Épargne Salariale',value:0,invested:0,monthly:0},
+  {id:7,name:'Cachemir PER',type:'PER',value:0,invested:0,monthly:0},
+];
+const DEF_MEM=[
+  {id:1,content:'Prénom : Sidney. 36 ans. Vit près de Calais (Hemmes de Marck).',date:'Profil',icon:'👤'},
+  {id:2,content:'Travaille chez EDF. Retraite prévue à 59 ans (horizon 23 ans).',date:'Profil',icon:'💼'},
+  {id:3,content:'Profil AGRESSIF. Revenu net ~5 000€/mois. Surplus mensuel ~620€.',date:'Finance',icon:'📊'},
+  {id:4,content:'Portefeuille : Trade Republic (actions+crypto), Complice Vie (<8 ans → conserver), Matmut Vie (>8 ans → fermer), AV.com, Première Brique (réinvestissement), Natixis (épargne salariale), Cachemir PER.',date:'Finance',icon:'💰'},
+  {id:5,content:'Secteurs surveillés : Tech & IA, Énergie & Nucléaire, Immobilier, Crypto & Bitcoin, Or & Matières premières, Santé & Biotech, Défense & Aérospatial, ETF Monde.',date:'Intérêts',icon:'🌍'},
+];
+const ALERT_CFG=[
+  {id:'orders',emoji:'📋',title:'Ordres du jour',sub:'Ordres Trade Republic générés chaque matin'},
+  {id:'market',emoji:'🎯',title:'Opportunité marché',sub:'Alerte si ARIA détecte un signal fort'},
+  {id:'sync',emoji:'⟳',title:'Rappel Sync',sub:'Rappel hebdomadaire de mise à jour'},
+  {id:'perf',emoji:'📈',title:'Alerte performance',sub:'Si ton portefeuille franchit un seuil'},
+];
+
+let port=[],convs=[],mems=[],orders=[],doneOrds=new Set(),opps=[],nhistory=[];
+let alrSettings={};
+let curConvId=null,editId=null,aiLoad=false,ordFilter='all',actSec='all',syncVals={},ntimers={};
+const S={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+
+// ═══════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════
+window.addEventListener('load',()=>{
+  port=S.get('aria_port')||JSON.parse(JSON.stringify(DEF_PORT));
+  convs=S.get('aria_convs')||[];
+  mems=S.get('aria_mems')||JSON.parse(JSON.stringify(DEF_MEM));
+  orders=S.get('aria_orders')||[];
+  doneOrds=new Set(S.get('aria_done')||[]);
+  opps=S.get('aria_opps')||[];
+  nhistory=S.get('aria_nhist')||[];
+  alrSettings=S.get('aria_alrs')||getDefAlr();
+  if(window.navigator.standalone)document.getElementById('ib').style.display='none';
+  render();renderConvList();renderMemList();renderAlrCards();renderOpps();renderOrders();renderNHistory();
+  updateMemCount();checkPermBanner();scheduleAlerts();
+  const ls=S.get('aria_scan_date');if(ls)document.getElementById('lsi').textContent='Dernier scan : '+ls;
+  const lg=S.get('aria_orders_date');if(lg)document.getElementById('lgen').textContent='Générés le '+lg;
+});
+
+function getDefAlr(){return{orders:{on:false,time:'08:00',days:'weekdays'},market:{on:false,time:'16:00',sig:'strong'},sync:{on:false,day:'1',time:'09:00'},perf:{on:false,thUp:5,thDn:3}};}
+
+// ═══════════════════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════════════════
+function tots(){const v=port.reduce((s,a)=>s+(+a.value||0),0),i=port.reduce((s,a)=>s+(+a.invested||0),0),m=port.reduce((s,a)=>s+(+a.monthly||0),0);return{v,i,m,pl:v-i};}
+function fmt(n){if(Math.abs(n)>=1e6)return(n/1e6).toFixed(1)+'M€';if(Math.abs(n)>=1000)return(n/1000).toFixed(0)+'k€';return Math.round(n)+'€';}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function fmtTime(iso){const d=new Date(iso);if(d.toDateString()===new Date().toDateString())return d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});return d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'});}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2200);}
+function now2(){return new Date().toISOString();}
+
+async function callAI(prompt,sys,tokens=800){
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:tokens,tools:[{type:'web_search_20250305',name:'web_search'}],system:sys||'Tu es ARIA, analyste financière IA. Tu cherches sur le web. JSON strict uniquement.',messages:[{role:'user',content:prompt}]})});
+    const d=await r.json();
+    return d.content?.filter(c=>c.type==='text').map(c=>c.text).join('')||'';
+  }catch{return '';}
+}
+
+// ═══════════════════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════════════════
+function render(){
+  const{v,i,m,pl}=tots();const pp=i>0?((pl/i)*100).toFixed(1):0;
+  document.getElementById('htv').textContent=v>0?fmt(v):'—';
+  document.getElementById('kv0').textContent=v>0?fmt(v):'—';
+  document.getElementById('kv1').textContent=i>0?fmt(i):'—';
+  const pe=document.getElementById('kv2');pe.textContent=i>0?(pl>=0?'+':'')+fmt(pl):'—';pe.className='kv '+(pl>0?'pos':pl<0?'neg':'');
+  document.getElementById('kv2s').textContent=i>0?pp+'% de rendement':'—';
+  document.getElementById('kv3').textContent=m>0?fmt(m):'—';
+  const pj=r=>v*Math.pow(1+r,23)+m*12*((Math.pow(1+r,23)-1)/r);
+  document.getElementById('pr0').textContent=v>0?fmt(pj(.04)):'—';
+  document.getElementById('pr1').textContent=v>0?fmt(pj(.07)):'—';
+  document.getElementById('pr2').textContent=v>0?fmt(pj(.10)):'—';
+  drawPie();renderAssets();S.set('aria_port',port);
+}
+function drawPie(){
+  const c=document.getElementById('pc'),ctx=c.getContext('2d'),data=port.filter(a=>+a.value>0),tot=data.reduce((s,a)=>s+(+a.value),0);
+  const cx=105,cy=105,R=85,r=52;ctx.clearRect(0,0,210,210);
+  if(!data.length){ctx.fillStyle='#242424';ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.arc(cx,cy,r,0,Math.PI*2,true);ctx.fill('evenodd');ctx.fillStyle='#444';ctx.font='11px DM Sans';ctx.textAlign='center';ctx.fillText('Renseigner les valeurs',cx,cy);document.getElementById('pleg').innerHTML='';return;}
+  let st=-Math.PI/2;
+  data.forEach((a,i)=>{const sl=(+a.value/tot)*Math.PI*2;ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,R,st,st+sl);ctx.closePath();ctx.fillStyle=COLORS[i%COLORS.length];ctx.fill();st+=sl;});
+  ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fillStyle='#141414';ctx.fill();
+  ctx.fillStyle='#C9A96E';ctx.font='bold 17px Cormorant Garamond';ctx.textAlign='center';ctx.fillText(fmt(tot),cx,cy+6);
+  document.getElementById('pleg').innerHTML=data.map((a,i)=>`<div class="pli"><div class="pld" style="background:${COLORS[i%COLORS.length]}"></div>${a.name.split(' ')[0]}</div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════════
+// PORTFOLIO
+// ═══════════════════════════════════════════════════════════
+function renderAssets(){
+  document.getElementById('ali').innerHTML=port.map((a,idx)=>{
+    const pl=(+a.value||0)-(+a.invested||0),pp=a.invested>0?((pl/a.invested)*100).toFixed(1):null,col=COLORS[idx%COLORS.length],ed=editId===a.id;
+    if(ed)return`<div class="ac ed"><div class="atr"><div class="anr"><div class="adot" style="background:${col}"></div><div><div class="an">${a.name}</div><div class="atp">${a.type}</div></div></div><div class="aa"><button class="bsm bsv" onclick="saveEdit(${a.id})">✓</button><button class="bsm bdl" onclick="editId=null;render()">✕</button></div></div><div class="eg"><div class="ef"><div class="el">VALEUR €</div><input class="ei" id="ev-${a.id}" type="number" value="${a.value||''}"/></div><div class="ef"><div class="el">INVESTI €</div><input class="ei" id="ei-${a.id}" type="number" value="${a.invested||''}"/></div><div class="ef"><div class="el">MENSUEL €</div><input class="ei" id="em-${a.id}" type="number" value="${a.monthly||''}"/></div></div></div>`;
+    return`<div class="ac"><div class="atr"><div class="anr"><div class="adot" style="background:${col}"></div><div><div class="an">${a.name}</div><div class="atp">${a.type}</div></div></div><div class="aa"><button class="bsm bed" onclick="startEdit(${a.id})">✎</button><button class="bsm bdl" onclick="delAsset(${a.id})">✕</button></div></div><div class="ast"><div class="sb2"><div class="sl">VALEUR</div><div class="sv gd">${+a.value>0?fmt(+a.value):'—'}</div></div><div class="sb2"><div class="sl">INVESTI</div><div class="sv">${+a.invested>0?fmt(+a.invested):'—'}</div></div><div class="sb2"><div class="sl">P&L</div><div class="sv ${pl>0?'gn':pl<0?'rd':''}">${+a.invested>0?(pl>=0?'+':'')+fmt(pl)+(pp?' ('+pp+'%)':''):'—'}</div></div></div></div>`;
+  }).join('');
+}
+function startEdit(id){editId=id;render();}
+function saveEdit(id){const a=port.find(x=>x.id===id);if(!a)return;a.value=parseFloat(document.getElementById('ev-'+id).value)||0;a.invested=parseFloat(document.getElementById('ei-'+id).value)||0;a.monthly=parseFloat(document.getElementById('em-'+id).value)||0;editId=null;render();}
+function delAsset(id){if(confirm('Supprimer ?')){port=port.filter(a=>a.id!==id);render();}}
+function toggleAdd(){const w=document.getElementById('afw');w.style.display=w.style.display==='none'?'block':'none';}
+function addAsset(){const n=document.getElementById('nn').value.trim();if(!n)return;port.push({id:Date.now(),name:n,type:document.getElementById('ntp').value||'Autre',value:parseFloat(document.getElementById('nv').value)||0,invested:parseFloat(document.getElementById('ni2').value)||0,monthly:parseFloat(document.getElementById('nm').value)||0});['nn','ntp','nv','ni2','nm'].forEach(k=>document.getElementById(k).value='');toggleAdd();render();}
+function importCSV(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{const ls=ev.target.result.split('\n').filter(l=>l.trim());let n=0;ls.slice(1).forEach((l,i)=>{const c=l.split(',').map(x=>x.trim().replace(/"/g,''));if(c.length>=2&&c[0]){port.push({id:Date.now()+i,name:c[0],type:c[1]||'Autre',value:parseFloat(c[2])||0,invested:parseFloat(c[3])||0,monthly:parseFloat(c[4])||0});n++;}});render();toast(n+' actif(s) importé(s)');};r.readAsText(f);}
+
+// ═══════════════════════════════════════════════════════════
+// ORDERS
+// ═══════════════════════════════════════════════════════════
+function filtOrd(f){ordFilter=f;['all','buy','sell','done'].forEach(t=>{document.getElementById('tab-'+t).classList.toggle('on',t===f);});renderOrders();}
+function renderOrders(){
+  const buy=orders.filter(o=>o.direction==='BUY'&&!doneOrds.has(o.id)),sell=orders.filter(o=>o.direction==='SELL'&&!doneOrds.has(o.id)),done=orders.filter(o=>doneOrds.has(o.id));
+  if(orders.length){document.getElementById('ostats').style.display='flex';document.getElementById('os0').textContent=orders.length;document.getElementById('os1').textContent=buy.length;document.getElementById('os2').textContent=sell.length;document.getElementById('os3').textContent=done.length;}
+  let fil=ordFilter==='buy'?buy:ordFilter==='sell'?sell:ordFilter==='done'?done:orders;
+  const c=document.getElementById('ol2');
+  if(!fil.length&&!orders.length){c.innerHTML='<div class="oempty"><div style="font-size:36px;margin-bottom:10px">📋</div><div style="font-size:13px;color:var(--muted)">Appuie sur <strong style="color:var(--gold)">⚡ Générer</strong> pour obtenir tes ordres du jour.</div></div>';return;}
+  if(!fil.length){c.innerHTML='<div class="oempty"><div style="font-size:13px;color:var(--muted)">Aucun ordre dans cette catégorie.</div></div>';return;}
+  c.innerHTML=fil.map(o=>{const done2=doneOrds.has(o.id);const rr=o.tp&&o.sl&&o.entry?((o.tp-o.entry)/(o.entry-o.sl)).toFixed(1):'—';
+    return`<div class="oc ${o.direction.toLowerCase()} ${done2?'ord-done':''}">
+      <div class="ot2"><div><div class="oname">${o.ticker}</div><div class="oname-sub">${o.name}</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><div class="odir ${o.direction.toLowerCase()}">${o.direction==='BUY'?'▲ ACHAT':'▼ VENTE'}</div><div style="font-size:10px;color:var(--muted)">${o.urgency||''}</div></div></div>
+      <div class="oprices"><div class="opb"><div class="opl">ENTRÉE</div><div class="opv en">${o.entry}</div></div><div class="opb"><div class="opl">STOP-LOSS</div><div class="opv sl2">${o.sl||'—'}</div></div><div class="opb"><div class="opl">TAKE-PROFIT</div><div class="opv tp2">${o.tp||'—'}</div></div></div>
+      <div class="ofoot"><div class="ometa"><strong>${o.amount||'—'}</strong> · R/R <strong>${rr}:1</strong> · ${o.horizon||''}</div><div class="oacts">${!done2?`<button class="bcopy" onclick="copyOrd(${o.id})">📋</button><button class="bdone" onclick="markDone(${o.id})">✓</button>`:`<button class="bdone" onclick="markDone(${o.id})">Annuler</button>`}</div></div>
+      <div class="oration">${o.rationale}</div>
+    </div>`;
+  }).join('');
+}
+function copyOrd(id){const o=orders.find(x=>x.id===id);if(!o)return;const t=`ARIA — Ordre Trade Republic\n${o.direction==='BUY'?'▲ ACHAT':'▼ VENTE'} ${o.ticker}\nEntrée : ${o.entry} | SL : ${o.sl||'—'} | TP : ${o.tp||'—'}\nMontant : ${o.amount||'—'} | Horizon : ${o.horizon||'—'}\n\n${o.rationale}`;navigator.clipboard.writeText(t).then(()=>toast('📋 Copié !')).catch(()=>toast('Copie non disponible'));}
+function markDone(id){if(doneOrds.has(id))doneOrds.delete(id);else doneOrds.add(id);S.set('aria_done',[...doneOrds]);renderOrders();if(doneOrds.has(id))toast('✓ Exécuté');}
+async function genOrders(){
+  const btn=document.getElementById('ord-btn');btn.disabled=true;btn.textContent='Analyse…';
+  document.getElementById('ord-bar').style.display='block';document.getElementById('ol2').innerHTML='';doneOrds.clear();
+  const{v,m}=tots();const pctx=port.map(a=>`${a.name}:${a.value}€`).join(', ');const budget=Math.min(Math.round(m*.6)||200,400);
+  const prompt=`Tu es ARIA, trader IA pour Sidney (36 ans, profil AGRESSIF, budget ~${budget}€, Trade Republic actions+crypto). Analyse les marchés MAINTENANT et génère 7-9 ordres précis. JSON STRICT : [{"id":1,"ticker":"MSFT","name":"Microsoft","direction":"BUY","entry":"415.50","sl":"408","tp":"430","amount":"200€","horizon":"1-2 semaines","urgency":"🔥 Urgent","rationale":"2 phrases max chiffrées"}]. Mix actions 60%+crypto 40%. Tickers disponibles sur Trade Republic.`;
+  const res=await callAI(prompt,'Tu es trader IA. Cherches les cours en temps réel. JSON STRICT uniquement, aucun texte.',2000);
+  try{orders=JSON.parse(res.replace(/```json|```/g,'').trim());S.set('aria_orders',orders);const n=new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});S.set('aria_orders_date',n);document.getElementById('lgen').textContent='Générés le '+n;toast('✓ '+orders.length+' ordres générés !');}
+  catch{orders=[{id:0,ticker:'ERR',name:'Erreur',direction:'BUY',entry:'—',sl:'—',tp:'—',amount:'—',horizon:'—',urgency:'',rationale:'Vérifie ta connexion.'}];}
+  document.getElementById('ord-bar').style.display='none';btn.disabled=false;btn.innerHTML='⚡ Générer';
+  ordFilter='all';filtOrd('all');
+}
+
+// ═══════════════════════════════════════════════════════════
+// MARKET
+// ═══════════════════════════════════════════════════════════
+function renderPills(){const all=[{id:'all',label:'Tous',emoji:'🌐'},...SECTORS];document.getElementById('spp').innerHTML=all.map(s=>`<button class="sp ${s.id===actSec?'on':''}" onclick="filtSec('${s.id}')">${s.emoji} ${s.label}</button>`).join('');}
+function filtSec(id){actSec=id;renderPills();renderOpps();}
+function renderOpps(){
+  const fil=actSec==='all'?opps:opps.filter(o=>o.sectorId===actSec);
+  const c=document.getElementById('oppl');
+  if(!fil.length){c.innerHTML='<div class="emp"><div style="font-size:36px;margin-bottom:10px">🌍</div><div style="font-size:13px;color:var(--muted)">Lance le scanner pour analyser les marchés mondiaux.</div></div>';return;}
+  c.innerHTML=fil.map(o=>`<div class="oppc"><div class="ophdr"><div class="optt">${o.title}</div><div class="sig ${o.signal}">${o.signalLabel}</div></div><div class="opsc">${o.sectorEmoji} ${o.sectorLabel}</div><div class="opbd">${o.body}</div>${o.action?`<div class="opac">→ ${o.action}</div>`:''}</div>`).join('');
+}
+async function runScan(){
+  const btn=document.getElementById('scan-btn');btn.disabled=true;btn.textContent='Analyse…';
+  document.getElementById('scan-bar').style.display='block';document.getElementById('oppl').innerHTML='';
+  const pctx=port.map(a=>`${a.name}:${a.value}€`).join(', ');
+  const prompt=`ARIA pour Sidney (profil agressif, portefeuille: ${pctx}). Analyse les marchés MAINTENANT. 7-8 opportunités dans : Tech & IA, Énergie & Nucléaire, Immobilier, Crypto, Or & Matières, Santé & Biotech, Défense, ETF Monde. JSON : [{"sectorId":"tech|energy|immo|crypto|gold|health|defense|etf","sectorLabel":"...","sectorEmoji":"...","title":"...","signal":"hot|strong|watch|caution","signalLabel":"🔥 Chaud|✅ Solide|👀 À surveiller|⚠️ Prudence","body":"2-3 phrases","action":"action pour Sidney"}]`;
+  const res=await callAI(prompt,null,2000);
+  try{opps=JSON.parse(res.replace(/```json|```/g,'').trim());S.set('aria_opps',opps);const n=new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});S.set('aria_scan_date',n);document.getElementById('lsi').textContent='Dernier scan : '+n;}
+  catch{opps=[{sectorId:'etf',sectorLabel:'Info',sectorEmoji:'ℹ️',title:'Scan indisponible',signal:'watch',signalLabel:'ℹ️ Info',body:'Vérifie ta connexion.',action:''}];}
+  document.getElementById('scan-bar').style.display='none';btn.disabled=false;btn.innerHTML='⚡ Scanner';
+  actSec='all';renderPills();renderOpps();
+}
+
+// ═══════════════════════════════════════════════════════════
+// ALERTS
+// ═══════════════════════════════════════════════════════════
+function checkPermBanner(){if('Notification'in window&&Notification.permission==='default')document.getElementById('perm-box').classList.add('show');}
+async function reqPerm(){if(!('Notification'in window))return;const p=await Notification.requestPermission();if(p==='granted'){document.getElementById('perm-box').classList.remove('show');toast('✅ Notifications activées !');scheduleAlerts();}else toast('❌ Permission refusée');}
+
+function renderAlrCards(){
+  document.getElementById('alr-cards').innerHTML=ALERT_CFG.map(cfg=>{
+    const s=alrSettings[cfg.id]||{on:false};
+    return`<div class="alcard">
+      <div class="alchdr" onclick="togAlrSect('${cfg.id}')">
+        <div class="alem">${cfg.emoji}</div>
+        <div class="alinfo2"><div class="alname">${cfg.title}</div><div class="alsub">${cfg.sub}</div></div>
+        <div class="alright">
+          <div class="albadge ${s.on?'on':'off'}">${s.on?'ACTIF':'OFF'}</div>
+          <button class="mtgl ${s.on?'on':''}" onclick="event.stopPropagation();toggleAlr('${cfg.id}')"></button>
+        </div>
+      </div>
+      <div class="albul" id="alb-${cfg.id}">
+        <div class="alset">${renderAlrSettings(cfg.id)}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderAlrSettings(id){
+  const s=alrSettings[id]||{};
+  if(id==='orders')return`<div class="arow"><span class="arow-label">⏰ Heure</span><select class="asel" id="ats-${id}-time" onchange="saveAlrSettings()"><option value="07:30">07:30</option><option value="08:00" ${s.time==='08:00'?'selected':''}>08:00</option><option value="08:30">08:30</option><option value="09:00">09:00</option></select></div><div class="arow"><span class="arow-label">📅 Jours</span><select class="asel" id="ats-${id}-days" onchange="saveAlrSettings()"><option value="weekdays" ${s.days!=='everyday'?'selected':''}>Lun–Ven</option><option value="everyday">Tous les jours</option></select></div>`;
+  if(id==='market')return`<div class="arow"><span class="arow-label">⏰ Heure scan</span><select class="asel" id="ats-${id}-time" onchange="saveAlrSettings()"><option value="09:00">09:00</option><option value="12:00">12:00</option><option value="16:00" ${s.time==='16:00'?'selected':''}>16:00</option><option value="18:00">18:00</option><option value="20:00">20:00</option></select></div><div class="arow"><span class="arow-label">📊 Signal min.</span><select class="asel" id="ats-${id}-sig" onchange="saveAlrSettings()"><option value="hot">🔥 Chaud uniquement</option><option value="strong" ${s.sig!=='hot'?'selected':''}>✅ Solide ou mieux</option></select></div>`;
+  if(id==='sync')return`<div class="arow"><span class="arow-label">📅 Jour</span><select class="asel" id="ats-${id}-day" onchange="saveAlrSettings()"><option value="1" ${s.day==='1'?'selected':''}>Lundi</option><option value="2">Mardi</option><option value="3">Mercredi</option><option value="4">Jeudi</option><option value="5">Vendredi</option></select></div><div class="arow"><span class="arow-label">⏰ Heure</span><select class="asel" id="ats-${id}-time" onchange="saveAlrSettings()"><option value="08:00">08:00</option><option value="09:00" ${s.time==='09:00'?'selected':''}>09:00</option><option value="10:00">10:00</option><option value="18:00">18:00</option><option value="20:00">20:00</option></select></div>`;
+  if(id==='perf')return`<div class="arow"><span class="arow-label">📈 Alerte si gain ≥</span><input class="ainput" id="ats-${id}-thu" type="number" value="${s.thUp||5}" onchange="saveAlrSettings()"/><span style="font-size:12px;color:var(--dim)">%</span></div><div class="arow"><span class="arow-label">📉 Alerte si perte ≥</span><input class="ainput" id="ats-${id}-thd" type="number" value="${s.thDn||3}" onchange="saveAlrSettings()"/><span style="font-size:12px;color:var(--dim)">%</span></div>`;
+  return '';
+}
+
+function togAlrSect(id){document.getElementById('alb-'+id).classList.toggle('open');}
+
+function toggleAlr(id){
+  if(Notification.permission!=='granted'){reqPerm();return;}
+  alrSettings[id].on=!alrSettings[id].on;
+  S.set('aria_alrs',alrSettings);renderAlrCards();scheduleAlerts();
+  toast(alrSettings[id].on?'✅ Alerte activée':'Alerte désactivée');
+}
+
+function saveAlrSettings(){
+  ALERT_CFG.forEach(cfg=>{
+    const id=cfg.id,s=alrSettings[id]||{};
+    const te=document.getElementById('ats-'+id+'-time');if(te)s.time=te.value;
+    const de=document.getElementById('ats-'+id+'-day');if(de)s.day=de.value;
+    const de2=document.getElementById('ats-'+id+'-days');if(de2)s.days=de2.value;
+    const se=document.getElementById('ats-'+id+'-sig');if(se)s.sig=se.value;
+    const thu=document.getElementById('ats-'+id+'-thu');if(thu)s.thUp=parseFloat(thu.value)||5;
+    const thd=document.getElementById('ats-'+id+'-thd');if(thd)s.thDn=parseFloat(thd.value)||3;
+    alrSettings[id]=s;
+  });
+  S.set('aria_alrs',alrSettings);scheduleAlerts();
+}
+
+// Scheduling
+function msUntil(hhmm,targetDay=null){const[h,m]=hhmm.split(':').map(Number);const now=new Date(),next=new Date();next.setSeconds(0,0);if(targetDay!==null){let d=(parseInt(targetDay)-now.getDay()+7)%7;if(d===0){next.setHours(h,m,0,0);if(next<=now)d=7;}next.setDate(next.getDate()+d);next.setHours(h,m,0,0);}else{next.setHours(h,m,0,0);if(next<=now)next.setDate(next.getDate()+1);}return next.getTime()-now.getTime();}
+
+function scheduleAlerts(){
+  Object.values(ntimers).forEach(t=>clearTimeout(t));ntimers={};
+  if(Notification.permission!=='granted')return;
+  if(alrSettings.orders?.on)ntimers.orders=setTimeout(async()=>{await fireOrdersAlr();ntimers.orders=setTimeout(arguments.callee,msUntil(alrSettings.orders.time));},msUntil(alrSettings.orders.time));
+  if(alrSettings.market?.on)ntimers.market=setTimeout(async()=>{await fireMarketAlr();ntimers.market=setTimeout(arguments.callee,msUntil(alrSettings.market.time));},msUntil(alrSettings.market.time));
+  if(alrSettings.sync?.on)ntimers.sync=setTimeout(()=>{fireSyncAlr();ntimers.sync=setTimeout(arguments.callee,msUntil(alrSettings.sync.time,alrSettings.sync.day));},msUntil(alrSettings.sync.time,alrSettings.sync.day));
+  if(alrSettings.perf?.on)ntimers.perf=setTimeout(async()=>{await firePerfAlr();},msUntil('10:00'));
+}
+
+async function runAlerts(){
+  if(Notification.permission!=='granted'){await reqPerm();return;}
+  const btn=document.getElementById('brun');btn.disabled=true;
+  document.getElementById('alr-bar').style.display='block';
+  const active=ALERT_CFG.filter(c=>alrSettings[c.id]?.on);
+  if(!active.length){toast('Active au moins une alerte');btn.disabled=false;document.getElementById('alr-bar').style.display='none';return;}
+  if(alrSettings.orders?.on)await fireOrdersAlr();
+  if(alrSettings.market?.on)await fireMarketAlr();
+  if(alrSettings.sync?.on)fireSyncAlr();
+  if(alrSettings.perf?.on)await firePerfAlr();
+  document.getElementById('alr-bar').style.display='none';btn.disabled=false;
+  toast('✅ Scan terminé');
+}
+
+async function fireOrdersAlr(){
+  const r=await callAI('Génère 3 ordres urgents Trade Republic en JSON : [{"ticker":"...","direction":"BUY|SELL","entry":"...","rationale":"1 phrase"}]. JSON pur.',null,400);
+  let body='Tes ordres du jour sont prêts dans ARIA → ORDRES.';
+  try{const o=JSON.parse(r);const f=o[0];body=`${f.direction==='BUY'?'▲':'▼'} ${f.ticker} @ ${f.entry} · ${o.length} ordres disponibles`;}catch{}
+  pushNotif('📋 Ordres du jour prêts',body,'orders','');
+}
+async function fireMarketAlr(){
+  const sig=alrSettings.market?.sig||'strong';
+  const r=await callAI(`Y a-t-il une opportunité de marché ${sig==='hot'?'EXCEPTIONNELLE':'forte ou exceptionnelle'} en ce moment ? JSON : {"found":true|false,"signal":"hot|strong","title":"...","body":"2 phrases max"}. JSON pur.`,null,300);
+  try{const d=JSON.parse(r);if(d.found)pushNotif(`🎯 ${d.signal==='hot'?'🔥':'✅'} Opportunité détectée`,`${d.title} — ${d.body}`,'market',d.signal==='hot'?'urgent':'positive');}catch{}
+}
+function fireSyncAlr(){pushNotif('⟳ Sync portefeuille',"C'est l'heure de mettre à jour tes valeurs. ARIA → SYNC.",'sync','');}
+async function firePerfAlr(){
+  const{v,i}=tots();if(!i)return;
+  const pct=(v-i)/i*100,last=S.get('aria_last_perf')||0,diff=pct-last;
+  const thUp=alrSettings.perf?.thUp||5,thDn=alrSettings.perf?.thDn||3;
+  if(diff>=thUp){pushNotif('📈 Performance +'+diff.toFixed(1)+'%',`Ton portefeuille a progressé de +${diff.toFixed(1)}%. Total : ${fmt(v)}`,'perf','positive');S.set('aria_last_perf',pct);}
+  else if(diff<0&&Math.abs(diff)>=thDn){pushNotif('📉 Alerte baisse '+diff.toFixed(1)+'%',`Ton portefeuille a baissé de ${Math.abs(diff).toFixed(1)}%. Analyse dans ARIA.`,'perf','caution');S.set('aria_last_perf',pct);}
+}
+
+function pushNotif(title,body,type,urgency){
+  const item={id:Date.now(),title,body,type,urgency,time:now2(),read:false};
+  nhistory.unshift(item);if(nhistory.length>40)nhistory=nhistory.slice(0,40);
+  S.set('aria_nhist',nhistory);renderNHistory();
+  if(Notification.permission==='granted'){try{new Notification(title,{body,icon:'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="20" fill="#0A0A0A"/><text x="48" y="65" text-anchor="middle" font-size="50" fill="#C9A96E">◆</text></svg>'),tag:'aria-'+type,requireInteraction:urgency==='urgent'});}catch{}}
+}
+
+function renderNHistory(){
+  const c=document.getElementById('nhistory');
+  if(!nhistory.length){c.innerHTML='<div style="text-align:center;padding:30px 20px;color:var(--muted);font-size:13px">Aucune alerte pour le moment.</div>';return;}
+  const icons={orders:'📋',market:'🎯',sync:'⟳',perf:'📈'};
+  c.innerHTML=nhistory.map(n=>`<div class="nitem ${n.read?'':'unread'} ${n.urgency||''}" onclick="markNRead(${n.id})"><div class="niw">${icons[n.type]||'◆'}</div><div class="ncnt"><div class="ntit">${esc(n.title)}</div><div class="nbod">${esc(n.body)}</div><div class="ntime">${new Date(n.time).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div></div></div>`).join('');
+}
+function markNRead(id){const n=nhistory.find(x=>x.id===id);if(n){n.read=true;S.set('aria_nhist',nhistory);renderNHistory();}}
+function clearNotifHistory(){if(!confirm('Effacer l\'historique ?'))return;nhistory=[];S.set('aria_nhist',nhistory);renderNHistory();}
+
+// ═══════════════════════════════════════════════════════════
+// CHAT
+// ═══════════════════════════════════════════════════════════
+function renderConvList(q=''){
+  let list=convs;if(q){const ql=q.toLowerCase();list=convs.filter(c=>c.title.toLowerCase().includes(ql)||c.preview.toLowerCase().includes(ql));}
+  const c=document.getElementById('chat-conv-list');
+  if(!list.length){c.innerHTML=`<div style="text-align:center;padding:50px 20px;color:var(--muted)"><div style="font-size:40px;margin-bottom:10px">◆</div><div style="font-size:14px;color:var(--dim);margin-bottom:6px">${q?'Aucun résultat':'Bienvenue sur ARIA Chat'}</div><div style="font-size:13px">${q?'Essaie un autre mot.':'Appuie sur <strong style="color:var(--gold)">+</strong> pour commencer.'}</div></div>`;return;}
+  const today=new Date().toDateString(),yest=new Date(Date.now()-86400000).toDateString();
+  const grps={};list.forEach(c=>{const d=new Date(c.date).toDateString();const lbl=d===today?"Aujourd'hui":d===yest?'Hier':new Date(c.date).toLocaleDateString('fr-FR',{day:'numeric',month:'long'});if(!grps[lbl])grps[lbl]=[];grps[lbl].push(c);});
+  c.innerHTML=Object.entries(grps).map(([lbl,items])=>`<div class="csec">${lbl}</div>${items.map(cv=>`<div class="conv-item" onclick="openConv(${cv.id})"><div class="conv-av">◆</div><div class="conv-info"><div class="conv-title">${esc(cv.title)}</div><div class="conv-prev">${esc(cv.preview||'Aucun message')}</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;flex-shrink:0"><div class="conv-date">${fmtTime(cv.date)}</div>${cv.messages.length?`<div class="conv-cnt">${cv.messages.length}</div>`:''}</div></div>`).join('')}`).join('');
+}
+function searchC(q){renderConvList(q);}
+function newConv(){const id=Date.now();convs.unshift({id,title:'Nouvelle conversation',messages:[],date:now2(),preview:''});S.set('aria_convs',convs);openConv(id);}
+function openConv(id){
+  curConvId=id;const cv=convs.find(c=>c.id===id);if(!cv)return;
+  document.getElementById('cs-title').textContent=cv.title;
+  renderMsgs(cv.messages);
+  document.getElementById('chat-screen').classList.add('on');
+  if(!cv.messages.length)setTimeout(()=>{addMsg({role:'assistant',content:buildGreeting(),time:now2()});},300);
+  else setTimeout(scrollBottom,100);
+}
+function closeChat(){document.getElementById('chat-screen').classList.remove('on');renderConvList();}
+
+function buildGreeting(){
+  const h=new Date().getHours(),s=h<12?'Bonjour':h<18?'Bon après-midi':'Bonsoir';
+  return`${s} Sidney ! Je suis <strong>ARIA</strong>, ton assistante financière personnelle.<br/><br/>Profil agressif, 23 ans d'horizon, retraite à 59 ans — je m'en souviens. Pose-moi ta question, je recherche en temps réel si besoin. 🌍`;
+}
+
+function addMsg(msg){
+  const cv=convs.find(c=>c.id===curConvId);if(!cv)return;
+  cv.messages.push(msg);cv.date=now2();
+  if(msg.role==='user'){cv.preview=msg.content.replace(/<[^>]+>/g,'').slice(0,55)+'…';}
+  if(msg.role==='user'&&cv.messages.filter(m=>m.role==='user').length===1){const raw=msg.content.replace(/<[^>]+>/g,'').slice(0,38);if(raw.length>3){cv.title=raw;document.getElementById('cs-title').textContent=raw;}}
+  S.set('aria_convs',convs);renderMsgs(cv.messages);scrollBottom();
+}
+
+function renderMsgs(messages){
+  const wrap=document.getElementById('msgs-wrap');if(!messages.length){wrap.innerHTML='';return;}
+  let html='',lastD='';
+  messages.forEach(m=>{
+    const md=new Date(m.time||Date.now()).toDateString();
+    if(md!==lastD){html+=`<div class="datediv">${new Date(m.time||Date.now()).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</div>`;lastD=md;}
+    const isA=m.role==='assistant',tm=m.time?new Date(m.time).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
+    html+=`<div class="mgrp"><div class="mrow ${m.role}">${isA?'<div class="mav-sm">◆</div>':'<div class="mav-sp"></div>'}<div class="bbl ${isA?'aria':'user'}">${fmtBbl(m.content)}</div></div><div class="mrow ${m.role}"><div class="mav-sp"></div><div class="btime">${tm}</div></div></div>`;
+  });
+  wrap.innerHTML=html;
+}
+
+function fmtBbl(t){return t.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\*(.*?)\*/g,'<em>$1</em>').replace(/`(.*?)`/g,'<code>$1</code>').replace(/^- (.*?)$/gm,'<li>$1</li>').replace(/(<li>.*?<\/li>)/gs,'<ul>$1</ul>').replace(/\n/g,'<br/>');}
+function scrollBottom(){const w=document.getElementById('msgs-wrap');w.scrollTop=w.scrollHeight;}
+
+async function sendMsg(){
+  if(aiLoad)return;
+  const inp=document.getElementById('cinput'),text=inp.value.trim();if(!text)return;
+  addMsg({role:'user',content:text,time:now2()});
+  inp.value='';inp.style.height='auto';
+  aiLoad=true;document.getElementById('bsend').disabled=true;
+  document.getElementById('cs-status').textContent='● En train d\'écrire…';
+  const tid='t'+Date.now();
+  document.getElementById('msgs-wrap').innerHTML+=`<div class="mgrp" id="${tid}"><div class="mrow assistant"><div class="mav-sm">◆</div><div class="tbbl"><div class="tdot"></div><div class="tdot"></div><div class="tdot"></div></div></div></div>`;
+  scrollBottom();
+  const cv=convs.find(c=>c.id===curConvId);
+  const memCtx=mems.map(m=>m.content).join('\n');
+  const hist=(cv?.messages||[]).slice(-18).map(m=>({role:m.role,content:m.content.replace(/<[^>]+>/g,'')}));
+  const{v,i,m,pl}=tots();const pp=i>0?((pl/i)*100).toFixed(1):0;
+  const pctx=port.map(a=>{const p=(+a.value||0)-(+a.invested||0);return`- ${a.name}(${a.type}): ${a.value}€, investi ${a.invested}€, PL ${p>=0?'+':''}${p.toFixed(0)}€`;}).join('\n');
+  const sys=`Tu es ARIA, assistante financière d'élite ET trader IA pour Sidney.\n\nMÉMOIRE :\n${memCtx}\n\nPORTEFEUILLE:\n${pctx}\nTOTAL: ${v.toFixed(0)}€ / investi ${i.toFixed(0)}€ / PL ${pl>=0?'+':''}${pl.toFixed(0)}€ (${pp}%)\n\nDIRECTIVES: Tu cherches sur le web pour les marchés. Direct, chiffré, personnalisé. Français. **Gras** pour chiffres clés. Actionnables. Tu génères des ordres précis si demandé.`;
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1500,tools:[{type:'web_search_20250305',name:'web_search'}],system:sys,messages:hist})});
+    const d=await r.json();
+    const reply=d.content?.filter(c=>c.type==='text').map(c=>c.text).join('')||'Désolée, réessaie.';
+    document.getElementById(tid)?.remove();
+    addMsg({role:'assistant',content:reply,time:now2()});
+    autoExtractMem(text);
+  }catch{document.getElementById(tid)?.remove();addMsg({role:'assistant',content:'Erreur de connexion. Réessaie.',time:now2()});}
+  aiLoad=false;document.getElementById('bsend').disabled=false;
+  document.getElementById('cs-status').textContent='● En ligne';
+}
+
+function autoExtractMem(txt){
+  const triggers=[{p:/j['']ai (acheté|vendu|investi)/i,icon:'📈',pre:'Action : '},{p:/mon (budget|capital|salaire)/i,icon:'💰',pre:'Finance : '},{p:/je (préfère|veux|souhaite)/i,icon:'🎯',pre:'Préférence : '}];
+  for(const t of triggers){if(t.p.test(txt)&&txt.length>15&&!mems.find(m=>m.content.includes(txt.slice(0,25)))){mems.unshift({id:Date.now(),content:t.pre+txt.slice(0,100),date:new Date().toLocaleDateString('fr-FR'),icon:t.icon});if(mems.length>50)mems=mems.slice(0,50);S.set('aria_mems',mems);updateMemCount();break;}}
+}
+
+function editTitle(){const cv=convs.find(c=>c.id===curConvId);if(!cv)return;document.getElementById('tovinp').value=cv.title;document.getElementById('tov').classList.add('on');setTimeout(()=>document.getElementById('tovinp').focus(),100);}
+function saveTitle(){const v=document.getElementById('tovinp').value.trim();if(!v)return;const cv=convs.find(c=>c.id===curConvId);if(cv){cv.title=v;S.set('aria_convs',convs);}document.getElementById('cs-title').textContent=v;document.getElementById('tov').classList.remove('on');}
+function clearChat(){if(!confirm('Effacer les messages ?'))return;const cv=convs.find(c=>c.id===curConvId);if(cv){cv.messages=[];cv.preview='';S.set('aria_convs',convs);renderMsgs([]);}}
+function ci2(t){document.getElementById('cinput').value=t;document.getElementById('cinput').focus();ar(document.getElementById('cinput'));}
+
+// ═══════════════════════════════════════════════════════════
+// MEMORY
+// ═══════════════════════════════════════════════════════════
+function showMemPanel(){document.getElementById('mem-panel').classList.add('on');}
+function hideMemPanel(){document.getElementById('mem-panel').classList.remove('on');}
+function renderMemList(){
+  const c=document.getElementById('mplist');
+  if(!mems.length){c.innerHTML='<div style="text-align:center;padding:30px;color:var(--muted);font-size:13px">Aucun souvenir.</div>';return;}
+  c.innerHTML=mems.map(m=>`<div class="mcard"><div class="mcard-icon">${m.icon||'🧠'}</div><div class="mcard-text">${esc(m.content)}<div class="mcard-date">${m.date||''}</div></div><button class="bmem-del" onclick="delMem(${m.id})">✕</button></div>`).join('');
+}
+function saveMem(){const inp=document.getElementById('mpinput'),v=inp.value.trim();if(!v)return;mems.unshift({id:Date.now(),content:v,date:new Date().toLocaleDateString('fr-FR'),icon:'🧠'});inp.value='';S.set('aria_mems',mems);renderMemList();updateMemCount();toast('✓ Mémorisé !');}
+function delMem(id){mems=mems.filter(m=>m.id!==id);S.set('aria_mems',mems);renderMemList();updateMemCount();}
+function updateMemCount(){document.getElementById('memcount').textContent=mems.length+' note'+(mems.length>1?'s':'');}
+
+// ═══════════════════════════════════════════════════════════
+// SYNC
+// ═══════════════════════════════════════════════════════════
+function renderSync(){
+  document.getElementById('syn-date').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+  const ls=S.get('aria_last_sync');document.getElementById('syn-last').textContent=ls?'Sync : '+ls:'';
+  syncVals={};port.forEach(a=>{syncVals[a.id]='';});
+  document.getElementById('synl').innerHTML=port.map((a,i)=>`<div class="synr" id="sr-${a.id}"><div class="synd" style="background:${COLORS[i%COLORS.length]}"></div><div class="syninf"><div class="synn">${a.name}</div><div class="synp">Actuel : ${+a.value>0?fmt(+a.value):'—'}</div></div><div class="syniw"><input class="synin" type="number" placeholder="${+a.value||'0'}" oninput="onSyn(${a.id},this.value)" onfocus="this.select()"/><div class="syndelta" id="sd-${a.id}"></div></div></div>`).join('');
+}
+function onSyn(id,val){syncVals[id]=val;const a=port.find(x=>x.id===id);const de=document.getElementById('sd-'+id),row=document.getElementById('sr-'+id);if(val!==''&&a){const d=parseFloat(val)-(+a.value||0);de.textContent=(d>=0?'+':'')+fmt(d);de.className='syndelta '+(d>0?'up':d<0?'down':'');row.classList.toggle('ch',d!==0);}else{de.textContent='';row.classList.remove('ch');}}
+function confirmSync(){let n=0;port.forEach(a=>{const v=syncVals[a.id];if(v!==''&&v!==undefined){a.value=parseFloat(v)||0;n++;}});if(!n){toast('Aucune valeur saisie');return;}S.set('aria_last_sync',new Date().toLocaleDateString('fr-FR'));render();toast('✓ '+n+' actif(s) mis à jour !');setTimeout(()=>sv('dash'),1200);}
+
+// ═══════════════════════════════════════════════════════════
+// VIEW SWITCHING
+// ═══════════════════════════════════════════════════════════
+const VIEWS=['dash','port','ord','mkt','alr','chat','sync'];
+function sv(v){
+  document.querySelectorAll('.vw').forEach(e=>e.classList.remove('on'));
+  document.getElementById('vw-'+v).classList.add('on');
+  document.querySelectorAll('.ni').forEach((e,i)=>e.classList.toggle('on',VIEWS[i]===v));
+  if(v==='sync')renderSync();
+  if(v==='mkt'){renderPills();if(!opps.length){};}
+  if(v==='alr'){renderAlrCards();renderNHistory();}
+  if(v==='chat'){renderConvList();renderMemList();updateMemCount();}
+}
+
+// INPUT UTILS
+function ar(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,110)+'px';}
+function hkey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg();}}
+</script>
+</body>
+</html>
